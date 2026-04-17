@@ -1,0 +1,11 @@
+path: C:/Users/ASUS/Downloads/Traffic Scene Analysis/data/UA-DETRAC
+
+train: images/train
+val:   images/val
+
+nc: 4
+names:
+  0: car
+  1: motorbike
+  2: truck
+  3: bus

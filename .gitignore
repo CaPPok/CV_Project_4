@@ -1,0 +1,35 @@
+# Models
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# Dataset
+data/UA-DETRAC/
+data/UA-DETRAC.zip
+
+# YOLO runs
+runs/
+!models/runs/*.zip
+models/runs/*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+env/
+
+# Logs
+*.log
+*.cache
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
