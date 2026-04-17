@@ -1,814 +1,813 @@
-PHAN TICH CANH GIAO THONG TU VIDEO
-Bao cao du an cuoi ky
+PHÂN TÍCH CẢNH GIAO THÔNG TỪ VIDEO
+Báo cáo dự án cuối kỳ
 
 ======================================================================
-1. MO TA BAI TOAN
+1. MÔ TẢ BÀI TOÁN
 ======================================================================
 
-1.1. Dat van de
+1.1. Đặt vấn đề
 
-Trong boi canh giao thong do thi ngay cang phuc tap, nhu cau tu dong phan tich
-video giao thong de nhan biet cau truc lan duong, theo doi phuong tien va thong
-ke luu luong xe tro thanh mot bai toan quan trong trong linh vuc thi giac may
-tinh. Mot he thong phan tich giao thong hoan chinh khong chi can nhan ra phuong
-tien, ma con phai hieu duoc boi canh khong gian cua khung hinh, cu the la vi tri
-cac lan xe, vung di chuyen hop le va quy tac de thuc hien dem xe theo tung lan.
+Trong bối cảnh giao thông đô thị ngày càng phức tạp, nhu cầu tự động phân tích
+video giao thông để nhận biết cấu trúc làn đường, theo dõi phương tiện và thống
+kê lưu lượng xe trở thành một bài toán quan trọng trong lĩnh vực thị giác máy
+tính. Một hệ thống phân tích giao thông hoàn chỉnh không chỉ cần nhận ra phương
+tiện, mà còn phải hiểu được bối cảnh không gian của khung hình, cụ thể là vị trí
+các làn xe, vùng di chuyển hợp lệ và quy tắc để thực hiện đếm xe theo từng làn.
 
-Du an nay huong toi xay dung mot quy trinh xu ly video giao thong mang tinh
-he thong, bao gom cac giai doan: tien xu ly video, phat hien lan duong, tao cau
-hinh lan duong co dinh, sau do su dung cau hinh nay de thuc hien theo doi va dem
-phuong tien. Toan bo quy trinh duoc to chuc thanh mot pipeline lien mach, co the
-chay tu dong tu video dau vao den video ket qua va file thong ke dau ra.
+Dự án này hướng tới xây dựng một quy trình xử lý video giao thông mang tính hệ
+thống, bao gồm các giai đoạn: tiền xử lý video, phát hiện làn đường, tạo cấu
+hình làn đường cố định, sau đó sử dụng cấu hình này để thực hiện theo dõi và đếm
+phương tiện. Toàn bộ quy trình được tổ chức thành một pipeline liền mạch, có thể
+chạy tự động từ video đầu vào đến video kết quả và file thống kê đầu ra.
 
-1.2. Muc tieu cua du an
+1.2. Mục tiêu của dự án
 
-Du an dat ra cac muc tieu cu the nhu sau:
+Dự án đặt ra các mục tiêu cụ thể như sau:
 
-- Chuan hoa video dau vao ve cung kich thuoc xu ly phuc vu phat hien lan duong.
-- Lam noi bat vach lan va vung mat duong lien quan thong qua cac buoc tien xu ly.
-- Tu dong suy ra he thong bien lan duong tu video thuc te.
-- Luu cau hinh lan duong duoi dang du lieu cau truc de co the tai su dung.
-- Theo doi doi tuong chuyen dong trong pham vi lan duong.
-- Dem so phuong tien di qua tung lan dua tren duong dem ao.
-- Luu lai toan bo san pham trung gian va san pham cuoi cung de phuc vu bao cao,
-  doi chieu va danh gia ket qua.
+- Chuẩn hóa video đầu vào về cùng kích thước xử lý phục vụ phát hiện làn đường.
+- Làm nổi bật vạch làn và vùng mặt đường liên quan thông qua các bước tiền xử lý.
+- Tự động suy ra hệ thống biên làn đường từ video thực tế.
+- Lưu cấu hình làn đường dưới dạng dữ liệu có cấu trúc để có thể tái sử dụng.
+- Theo dõi đối tượng chuyển động trong phạm vi làn đường.
+- Đếm số phương tiện đi qua từng làn dựa trên đường đếm ảo.
+- Lưu lại toàn bộ sản phẩm trung gian và sản phẩm cuối cùng để phục vụ báo cáo,
+  đối chiếu và đánh giá kết quả.
 
-1.3. Pham vi bai toan
+1.3. Phạm vi bài toán
 
-Trong phien ban hien tai, he thong duoc xay dung va danh gia tren video:
+Trong phiên bản hiện tại, hệ thống được xây dựng và đánh giá trên video:
 
-- data/raw/HighwayHCM.mp4
+- `data/raw/HighwayHCM.mp4`
 
-Video nay la canh giao thong thuc te, trong do may quay co goc nhin co dinh, cho
-phep quan sat nhieu lan xe trong cung mot khung hinh. Bai toan duoc gioi han trong
-cac dieu kien sau:
+Video này là cảnh giao thông thực tế, trong đó máy quay có góc nhìn cố định, cho
+phép quan sát nhiều làn xe trong cùng một khung hình. Bài toán được giới hạn
+trong các điều kiện sau:
 
-- Camera co dinh, khong co chuyen dong quay/zoom trong qua trinh ghi hinh.
-- Cau truc lan duong tuong doi on dinh trong toan bo video.
-- Doi tuong quan tam la phuong tien di chuyen tren mat duong.
-- He thong dem xe dua tren mot duong dem ao va mot cau hinh lan duong sinh ra tu
-  giai doan lane detection.
+- Camera cố định, không có chuyển động quay hoặc zoom trong quá trình ghi hình.
+- Cấu trúc làn đường tương đối ổn định trong toàn bộ video.
+- Đối tượng quan tâm là phương tiện di chuyển trên mặt đường.
+- Hệ thống đếm xe dựa trên một đường đếm ảo và một cấu hình làn đường sinh ra từ
+  giai đoạn lane detection.
 
-1.4. Dau vao va dau ra cua he thong
+1.4. Đầu vào và đầu ra của hệ thống
 
-Dau vao chinh:
+Đầu vào chính:
 
-- Video giao thong goc: data/raw/HighwayHCM.mp4
+- Video giao thông gốc: `data/raw/HighwayHCM.mp4`
 
-Dau ra chinh:
+Đầu ra chính:
 
-- 4 video trung gian cua preprocessing:
-  + data/processed/1_resized.mp4
-  + data/processed/2_white_masked.mp4
-  + data/processed/3_processed_blur.mp4
-  + data/processed/4_roi_cropped.mp4
-- Bo ket qua lane detection:
-  + data/output/lane_detection/1_lane_edges.mp4
-  + data/output/lane_detection/2_hough_segments.mp4
-  + data/output/lane_detection/3_lane_detect_overlay.mp4
-  + data/output/lane_detection/4_lane_detect_fixed.mp4
-  + data/output/lane_detection/best_lane_config.png
-  + data/output/lane_detection/lane_config.json
-- Bo ket qua tracking va counting:
-  + data/output/classic_tracking/classic_tracking_result.mp4
-  + data/output/classic_tracking/counting_summary.txt
+- 4 video trung gian của preprocessing:
+  + `data/processed/1_resized.mp4`
+  + `data/processed/2_white_masked.mp4`
+  + `data/processed/3_processed_blur.mp4`
+  + `data/processed/4_roi_cropped.mp4`
+- Bộ kết quả lane detection:
+  + `data/output/lane_detection/1_lane_edges.mp4`
+  + `data/output/lane_detection/2_hough_segments.mp4`
+  + `data/output/lane_detection/3_lane_detect_overlay.mp4`
+  + `data/output/lane_detection/4_lane_detect_fixed.mp4`
+  + `data/output/lane_detection/best_lane_config.png`
+  + `data/output/lane_detection/lane_config.json`
+- Bộ kết quả tracking và counting:
+  + `data/output/classic_tracking/classic_tracking_result.mp4`
+  + `data/output/classic_tracking/counting_summary.txt`
 
-1.5. Huong giai quyet tong the
+1.5. Hướng giải quyết tổng thể
 
-He thong khong chay theo huong phat hien doi tuong truoc roi moi xac dinh lan duong,
-ma duoc to chuc theo logic nguoc lai:
+Hệ thống không chạy theo hướng phát hiện đối tượng trước rồi mới xác định làn
+đường, mà được tổ chức theo logic ngược lại:
 
-- Trich xuat cau truc lan duong tu video.
-- Bien cau truc do thanh mot cau hinh co the tai su dung.
-- Su dung cau hinh lan de gioi han vung quan tam cho buoc theo doi.
-- Dem xe trong tung lan dua tren quy dao track va duong dem ao.
+- Trích xuất cấu trúc làn đường từ video.
+- Biến cấu trúc đó thành một cấu hình có thể tái sử dụng.
+- Sử dụng cấu hình làn để giới hạn vùng quan tâm cho bước theo dõi.
+- Đếm xe trong từng làn dựa trên quỹ đạo track và đường đếm ảo.
 
-Huong tiep can nay co uu diem la dua buoc tracking/counting ve mot khong gian co
-rang buoc hinh hoc ro rang, tu do giam nhieu nhieu nhieu va giam cac truong hop
-nhan doi tuong ngoai vung mat duong.
+Hướng tiếp cận này có ưu điểm là đưa bước tracking và counting về một không gian
+có ràng buộc hình học rõ ràng, từ đó giảm nhiễu và giảm các trường hợp nhận nhầm
+đối tượng ngoài vùng mặt đường.
 
 
 ======================================================================
-2. CO SO LY THUYET
+2. CƠ SỞ LÝ THUYẾT
 ======================================================================
 
-2.1. Tien xu ly anh phuc vu phat hien lan duong
+2.1. Tiền xử lý ảnh phục vụ phát hiện làn đường
 
-Muc tieu cua giai doan tien xu ly la bien doi khung hinh goc thanh mot bieu dien
-thuan loi hon cho bai toan phat hien vach lan. Trong du an nay, cac buoc tien xu ly
-duoc thuc hien theo thu tu:
+Mục tiêu của giai đoạn tiền xử lý là biến đổi khung hình gốc thành một biểu diễn
+thuận lợi hơn cho bài toán phát hiện vạch làn. Trong dự án này, các bước tiền xử
+lý được thực hiện theo thứ tự sau.
 
-2.1.1. Chuan hoa kich thuoc anh
+2.1.1. Chuẩn hóa kích thước ảnh
 
-Tat ca cac frame deu duoc resize ve kich thuoc 1280 x 720. Buoc nay giup:
+Tất cả các frame đều được resize về kích thước `1280 x 720`. Bước này giúp:
 
-- dong bo kich thuoc dau vao cho tat ca cac giai doan xu ly;
-- giam chi phi tinh toan so voi video goc 1920 x 1080;
-- giu he toa do lane detection va tracking nhat quan trong toan pipeline.
+- Đồng bộ kích thước đầu vào cho tất cả các giai đoạn xử lý.
+- Giảm chi phí tính toán so với video gốc `1920 x 1080`.
+- Giữ hệ tọa độ lane detection và tracking nhất quán trong toàn pipeline.
 
-2.1.2. Chuyen doi khong gian mau HLS
+2.1.2. Chuyển đổi không gian màu HLS
 
-Khong gian mau HLS bao gom:
+Không gian màu HLS bao gồm:
 
 - H: Hue
 - L: Lightness
 - S: Saturation
 
-Trong bai toan lan duong, thanh phan L va S co gia tri huu ich hon RGB thuong vi
-cho phep tach ro hon cac vach son sang mau tren mat duong. Viec dua anh ve HLS giup
-he thong on dinh hon truoc bien doi anh sang va boi canh nen mat duong.
+Trong bài toán làn đường, thành phần L và S có giá trị hữu ích hơn RGB thông
+thường vì cho phép tách rõ hơn các vạch sơn sáng màu trên mặt đường. Việc đưa
+ảnh về HLS giúp hệ thống ổn định hơn trước biến đổi ánh sáng và bối cảnh nền mặt
+đường.
 
-2.1.3. Can bang sang bang histogram equalization
+2.1.3. Cân bằng sáng bằng histogram equalization
 
-Kenh L duoc can bang sang bang ham equalizeHist. Ve mat ly thuyet, histogram
-equalization phan bo lai muc xam de tang do tuong phan cuc bo. Trong bai toan nay,
-viec can bang sang giup:
+Kênh L được cân bằng sáng bằng hàm `equalizeHist`. Về mặt lý thuyết, histogram
+equalization phân bố lại mức xám để tăng độ tương phản cục bộ. Trong bài toán
+này, việc cân bằng sáng giúp:
 
-- lam ro hon vach son trang trong nhung frame toi;
-- giam anh huong cua dieu kien anh sang khong dong deu;
-- tang kha nang tach mau trang o buoc tiep theo.
+- Làm rõ hơn vạch sơn trắng trong những frame tối.
+- Giảm ảnh hưởng của điều kiện ánh sáng không đồng đều.
+- Tăng khả năng tách màu trắng ở bước tiếp theo.
 
-2.1.4. Tach vung mau trang
+2.1.4. Tách vùng màu trắng
 
-Sau khi can bang sang, he thong su dung nguong trong khong gian HLS:
+Sau khi cân bằng sáng, hệ thống sử dụng ngưỡng trong không gian HLS:
 
-- lower_white = [0, 180, 0]
-- upper_white = [255, 255, 255]
+- `lower_white = [0, 180, 0]`
+- `upper_white = [255, 255, 255]`
 
-de tao mat na cho vung mau trang. Ve mat ly thuyet, day la mot phep nguong hoa
-theo mau nham chi giu lai cac pixel co xac suat cao thuoc vach son giao thong.
-Ket qua la anh masked trong do thong tin khong lien quan bi giam bot dang ke.
+để tạo mặt nạ cho vùng màu trắng. Về mặt lý thuyết, đây là một phép ngưỡng hóa
+theo màu nhằm chỉ giữ lại các pixel có xác suất cao thuộc vạch sơn giao thông.
+Kết quả là ảnh masked trong đó thông tin không liên quan bị giảm bớt đáng kể.
 
-2.1.5. Chuyen sang grayscale va lam muot Gaussian
+2.1.5. Chuyển sang grayscale và làm mượt Gaussian
 
-Sau khi tach mau trang, anh duoc chuyen sang grayscale va ap dung Gaussian blur
-voi kernel (5, 5). Buoc nay co tac dung:
+Sau khi tách màu trắng, ảnh được chuyển sang grayscale và áp dụng Gaussian blur
+với kernel `(5, 5)`. Bước này có tác dụng:
 
-- don gian hoa du lieu cho cac phep phat hien bien;
-- giam nhieu tan so cao;
-- lam cho bien sau Canny on dinh hon.
+- Đơn giản hóa dữ liệu cho các phép phát hiện biên.
+- Giảm nhiễu tần số cao.
+- Làm cho biên sau Canny ổn định hơn.
 
-2.1.6. Gioi han vung quan tam ROI
+2.1.6. Giới hạn vùng quan tâm ROI
 
-He thong cat mot vung ROI dang da giac duoc xac dinh boi 4 dinh:
+Hệ thống cắt một vùng ROI dạng đa giác được xác định bởi 4 đỉnh:
 
-- (0, height)
-- (width, height)
-- (800, 280)
-- (480, 280)
+- `(0, height)`
+- `(width, height)`
+- `(800, 280)`
+- `(480, 280)`
 
-ROI giup loai bo cac vung troi, xe co ngoai duong, bien bao va nhieu thong tin
-khong lien quan, dong thoi tap trung phep phat hien bien vao vung mat duong.
+ROI giúp loại bỏ các vùng trời, xe cộ ngoài đường, biển báo và nhiều thông tin
+không liên quan, đồng thời tập trung phép phát hiện biên vào vùng mặt đường.
 
-2.2. Phat hien bien bang Canny Edge Detection
+2.2. Phát hiện biên bằng Canny Edge Detection
 
-Canny la mot trong nhung thuat toan phat hien bien kinh dien va hieu qua nhat.
-Thuat toan bao gom cac buoc:
+Canny là một trong những thuật toán phát hiện biên kinh điển và hiệu quả nhất.
+Thuật toán bao gồm các bước:
 
-- lam muot anh de giam nhieu;
-- tinh gradient cuong do va huong;
-- non-maximum suppression de lam mong bien;
-- threshold kep va lien ket bien.
+- Làm mượt ảnh để giảm nhiễu.
+- Tính gradient cường độ và hướng.
+- Non-maximum suppression để làm mỏng biên.
+- Threshold kép và liên kết biên.
 
-Trong du an nay, nguong Canny duoc dat:
+Trong dự án này, ngưỡng Canny được đặt:
 
-- low_threshold = 70
-- high_threshold = 170
+- `low_threshold = 70`
+- `high_threshold = 170`
 
-Vi ROI da duoc tien xu ly truoc do, dau vao cua Canny chu yeu la cac vung vach son
-co tuong phan cao, do do ket qua bien thu duoc on dinh va de khai thac bang Hough.
+Vì ROI đã được tiền xử lý trước đó, đầu vào của Canny chủ yếu là các vùng vạch
+sơn có tương phản cao, do đó kết quả biên thu được ổn định và dễ khai thác bằng
+Hough Transform.
 
-2.3. Hough Transform cho bai toan phat hien duong thang
+2.3. Hough Transform cho bài toán phát hiện đường thẳng
 
-2.3.1. Nguyen ly chung
+2.3.1. Nguyên lý chung
 
-Hough Transform la ky thuat chuyen bai toan nhan dien duong thang trong khong gian
-anh ve bai toan tim cuc tri trong khong gian tham so. Trong truong hop nay, du an
-su dung Probabilistic Hough Transform thong qua ham HoughLinesP de thu duoc cac
-doan thang huu han thay vi phuong trinh duong vo han.
+Hough Transform là kỹ thuật chuyển bài toán nhận diện đường thẳng trong không
+gian ảnh về bài toán tìm cực trị trong không gian tham số. Trong trường hợp này,
+dự án sử dụng Probabilistic Hough Transform thông qua hàm `HoughLinesP` để thu
+được các đoạn thẳng hữu hạn thay vì phương trình đường vô hạn.
 
-2.3.2. Cau hinh Hough trong du an
+2.3.2. Cấu hình Hough trong dự án
 
-Cac tham so chinh duoc su dung:
+Các tham số chính được sử dụng:
 
-- rho = 1
-- theta = pi / 180
-- threshold = 18
-- minLineLength = 25
-- maxLineGap = 14
+- `rho = 1`
+- `theta = pi / 180`
+- `threshold = 18`
+- `minLineLength = 25`
+- `maxLineGap = 14`
 
-Sau khi lay duoc cac doan Hough, he thong tiep tuc loc theo:
+Sau khi lấy được các đoạn Hough, hệ thống tiếp tục lọc theo:
 
-- do dai toi thieu;
-- do chen lech theo truc y;
-- do doc nam trong khoang hop ly;
-- vi tri noi suy tai day anh khong vuot qua ROI hop ly.
+- Độ dài tối thiểu.
+- Độ chênh lệch theo trục y.
+- Độ dốc nằm trong khoảng hợp lý.
+- Vị trí nội suy tại đáy ảnh không vượt quá ROI hợp lý.
 
-2.4. Gom nhom bien lan duong
+2.4. Gom nhóm biên làn đường
 
-2.4.1. Y tuong tong quat
+2.4.1. Ý tưởng tổng quát
 
-Mot khung hinh giao thong thuong cho ra rat nhieu doan Hough, nhung bai toan cuoi
-cung khong can tat ca cac doan nay. Muc tieu thuc su la tim ra 6 boundary lines:
+Một khung hình giao thông thường cho ra rất nhiều đoạn Hough, nhưng bài toán cuối
+cùng không cần toàn bộ các đoạn này. Mục tiêu thực sự là tìm ra 6 boundary lines:
 
-- 3 bien ben trai
-- 3 bien ben phai
+- 3 biên bên trái
+- 3 biên bên phải
 
-Tu 6 bien nay, he thong co the tao 4 lan:
+Từ 6 biên này, hệ thống có thể tạo 4 làn:
 
-- Lan 1: giua boundary 1 va boundary 2 ben trai
-- Lan 2: giua boundary 2 va boundary 3 ben trai
-- Lan 3: giua boundary 1 va boundary 2 ben phai
-- Lan 4: giua boundary 2 va boundary 3 ben phai
+- Làn 1: giữa boundary 1 và boundary 2 bên trái
+- Làn 2: giữa boundary 2 và boundary 3 bên trái
+- Làn 3: giữa boundary 1 và boundary 2 bên phải
+- Làn 4: giữa boundary 2 và boundary 3 bên phải
 
 2.4.2. Weighted K-means 1D
 
-Du an su dung mot bien the weighted k-means 1 chieu tren truc x tai day khung hinh
-de phan cum cac doan Hough thanh 3 cum trai va 3 cum phai. Trong do:
+Dự án sử dụng một biến thể weighted k-means một chiều trên trục x tại đáy khung
+hình để phân cụm các đoạn Hough thành 3 cụm trái và 3 cụm phải. Trong đó:
 
-- gia tri phan cum la vi tri x cua doan tai day anh;
-- trong so la do dai doan thang.
+- Giá trị phân cụm là vị trí x của đoạn tại đáy ảnh.
+- Trọng số là độ dài đoạn thẳng.
 
-Y nghia cua viec gan trong so theo do dai la cac doan thang dai, on dinh va mang
-thong tin cau truc tot se co anh huong lon hon trong qua trinh tao cum.
+Ý nghĩa của việc gán trọng số theo độ dài là các đoạn thẳng dài, ổn định và mang
+thông tin cấu trúc tốt sẽ có ảnh hưởng lớn hơn trong quá trình tạo cụm.
 
-2.4.3. Noi suy boundary line bang hoi quy
+2.4.3. Nội suy boundary line bằng hồi quy
 
-Sau khi da co cac cum segment, he thong lay tat ca cac diem dau-cuoi cua segment
-trong cum va dung hoi quy tuyen tinh co trong so de noi suy thanh mot boundary line
-duy nhat. Day la cach chuyen mot nhom doan roi rac ve mot bieu dien tuyet doi gon
-hon va co kha nang tai su dung.
+Sau khi đã có các cụm segment, hệ thống lấy tất cả các điểm đầu-cuối của segment
+trong cụm và dùng hồi quy tuyến tính có trọng số để nội suy thành một boundary
+line duy nhất. Đây là cách chuyển một nhóm đoạn rời rạc về một biểu diễn gọn hơn
+và có khả năng tái sử dụng.
 
-2.4.4. Rang buoc hinh hoc
+2.4.4. Ràng buộc hình học
 
-Sau khi tao 6 bien lan, he thong ap dung mot so rang buoc de loai bo cac khung
-hinh co hinh hoc khong hop le:
+Sau khi tạo 6 biên làn, hệ thống áp dụng một số ràng buộc để loại bỏ các khung
+hình có hình học không hợp lệ:
 
-- thu tu cac boundary phai tang dan tu trai sang phai;
-- khoang cach giua cac boundary tai dinh va day anh phai lon hon nguong toi thieu;
-- khong duoc co hien tuong giao nhau hoac chong lan.
+- Thứ tự các boundary phải tăng dần từ trái sang phải.
+- Khoảng cách giữa các boundary tại đỉnh và đáy ảnh phải lớn hơn ngưỡng tối thiểu.
+- Không được có hiện tượng giao nhau hoặc chồng lấn.
 
-Rang buoc hinh hoc la mot phan quan trong giup lane detection khong chi "ve duoc
-duong", ma con ve dung cau truc lan co y nghia trong ngu canh giao thong.
+Ràng buộc hình học là một phần quan trọng giúp lane detection không chỉ “vẽ được
+đường”, mà còn vẽ đúng cấu trúc làn có ý nghĩa trong ngữ cảnh giao thông.
 
-2.4.5. Cham diem va chon khung hinh tot nhat
+2.4.5. Chấm điểm và chọn khung hình tốt nhất
 
-Khong phai frame nao trong video cung phat hien lane tot nhu nhau. Vi vay, du an
-khong lay ngau nhien mot frame bat ky, ma quet toan bo video, tinh diem cho tung
-ung vien dua tren:
+Không phải frame nào trong video cũng phát hiện lane tốt như nhau. Vì vậy, dự án
+không lấy ngẫu nhiên một frame bất kỳ, mà quét toàn bộ video, tính điểm cho từng
+ứng viên dựa trên:
 
-- do hop le hinh hoc;
-- be rong cac lan;
-- tinh doi xung trai-phai;
-- khoang trong giua hai cum lan trung tam.
+- Độ hợp lệ hình học.
+- Bề rộng các làn.
+- Tính đối xứng trái-phải.
+- Khoảng trống giữa hai cụm làn trung tâm.
 
-Khung hinh co diem cao nhat duoc chon de tao file lane_config.json.
+Khung hình có điểm cao nhất được chọn để tạo file `lane_config.json`.
 
-2.5. Bieu dien cau hinh lan duong
+2.5. Biểu diễn cấu hình làn đường
 
-Ket qua lane detection duoc dong goi thanh mot file JSON gom:
+Kết quả lane detection được đóng gói thành một file JSON gồm:
 
-- duong dan video;
-- chi so frame tot nhat;
-- kich thuoc anh lam viec;
-- danh sach 3 boundary ben trai;
-- danh sach 3 boundary ben phai.
+- Đường dẫn video.
+- Chỉ số frame tốt nhất.
+- Kích thước ảnh làm việc.
+- Danh sách 3 boundary bên trái.
+- Danh sách 3 boundary bên phải.
 
-Khi da co file config nay, he thong co the ve lai lane co dinh tren toan bo video,
-dong thoi dung no de tao ROI cho buoc tracking/counting.
+Khi đã có file config này, hệ thống có thể vẽ lại lane cố định trên toàn bộ video,
+đồng thời dùng nó để tạo ROI cho bước tracking và counting.
 
-2.6. Background subtraction trong bai toan phat hien phuong tien
+2.6. Background subtraction trong bài toán phát hiện phương tiện
 
-Trong nhanh classic_cv, du an khong dung YOLO lam buoc detect chinh, ma su dung
-background subtraction de phat hien vung chuyen dong. Cu the, he thong dung:
+Trong nhánh `classic_cv`, dự án không dùng YOLO làm bước detect chính, mà sử dụng
+background subtraction để phát hiện vùng chuyển động. Cụ thể, hệ thống dùng:
 
-- createBackgroundSubtractorMOG2(history = 300, varThreshold = 50)
+- `createBackgroundSubtractorMOG2(history = 300, varThreshold = 50)`
 
-Nguyen ly cua MOG2 la mo hinh hoa nen bang tong hop Gaussian tai tung pixel. Khi co
-mot pixel lech khoi mau hinh nen, pixel do co the duoc xem la foreground. Trong bai
-toan giao thong, foreground sau khi ket hop voi lane mask thuong ung voi cac phuong
-tien dang di chuyen tren mat duong.
+Nguyên lý của MOG2 là mô hình hóa nền bằng tổng hợp Gaussian tại từng pixel. Khi
+có một pixel lệch khỏi mô hình nền, pixel đó có thể được xem là foreground. Trong
+bài toán giao thông, foreground sau khi kết hợp với lane mask thường ứng với các
+phương tiện đang di chuyển trên mặt đường.
 
-2.7. Xu ly hinh thai hoc
+2.7. Xử lý hình thái học
 
-Sau khi co foreground mask, he thong tiep tuc:
+Sau khi có foreground mask, hệ thống tiếp tục:
 
-- threshold nhan cac pixel foreground ro rang;
-- bitwise_and voi lane mask de chi giu lai doi tuong trong vung lan;
-- morphology close bang kernel 5 x 5 de lap lo va noi lien doi tuong;
-- dilate 1 lan de tang tinh lien thong contour.
+- Threshold để nhận các pixel foreground rõ ràng.
+- `bitwise_and` với lane mask để chỉ giữ lại đối tượng trong vùng làn.
+- Morphology close bằng kernel `5 x 5` để lấp lỗ và nối liền đối tượng.
+- Dilate 1 lần để tăng tính liên thông contour.
 
-Day la chuoi xu ly hinh thai hoc can thiet de background subtraction tao ra contour
-on dinh hon, giam cac manh nhieu nho.
+Đây là chuỗi xử lý hình thái học cần thiết để background subtraction tạo ra contour
+ổn định hơn, giảm các mảnh nhiễu nhỏ.
 
-2.8. Theo doi doi tuong bang Kalman filter
+2.8. Theo dõi đối tượng bằng Kalman filter
 
-2.8.1. Mo hinh trang thai
+2.8.1. Mô hình trạng thái
 
-Moi track duoc mo hinh hoa bang mot Kalman filter don gian theo mo hinh van toc
-khong doi trong khong gian 2 chieu. Vector trang thai gom:
+Mỗi track được mô hình hóa bằng một Kalman filter đơn giản theo mô hình vận tốc
+không đổi trong không gian hai chiều. Vector trạng thái gồm:
 
-- vi tri tam bbox theo truc x
-- vi tri tam bbox theo truc y
-- van toc theo x
-- van toc theo y
+- Vị trí tâm bbox theo trục x.
+- Vị trí tâm bbox theo trục y.
+- Vận tốc theo x.
+- Vận tốc theo y.
 
-Phep du doan giup uoc luong vi tri tiep theo cua doi tuong ngay ca khi mot frame
-khong nhin thay detection ro rang.
+Phép dự đoán giúp ước lượng vị trí tiếp theo của đối tượng ngay cả khi một frame
+không nhìn thấy detection rõ ràng.
 
 2.8.2. Association theo nearest-neighbor
 
-Sau khi du doan vi tri cac track hien co, he thong ghep detection moi voi track cu
-theo khoang cach tam. Track va detection chi duoc ghep neu:
+Sau khi dự đoán vị trí các track hiện có, hệ thống ghép detection mới với track
+cũ theo khoảng cách tâm. Track và detection chỉ được ghép nếu:
 
-- lane_id phu hop;
-- khoang cach tam nho hon nguong toi da.
+- `lane_id` phù hợp.
+- Khoảng cách tâm nhỏ hơn ngưỡng tối đa.
 
-Trong du an hien tai:
+Trong dự án hiện tại:
 
-- TRACKER_MIN_HITS = 3
-- TRACKER_MAX_MISSED = 8
-- TRACKER_MAX_CENTER_DISTANCE = 110.0
+- `TRACKER_MIN_HITS = 3`
+- `TRACKER_MAX_MISSED = 8`
+- `TRACKER_MAX_CENTER_DISTANCE = 110.0`
 
-Dieu nay co nghia la mot track chi duoc xem la xac nhan khi duoc quan sat lien tuc
-du de tin cay, va se bi loai bo neu mat qua nhieu frame.
+Điều này có nghĩa là một track chỉ được xem là xác nhận khi được quan sát liên
+tục đủ để tin cậy, và sẽ bị loại bỏ nếu mất quá nhiều frame.
 
-2.9. Dem xe bang duong dem ao
+2.9. Đếm xe bằng đường đếm ảo
 
-Tu lane mask, he thong xac dinh mot duong dem ao theo ti le:
+Từ lane mask, hệ thống xác định một đường đếm ảo theo tỉ lệ:
 
-- CROSSLINE_Y_RATIO = 0.8
+- `CROSSLINE_Y_RATIO = 0.8`
 
-Tuc la duong dem nam o vi tri khoang 80 phan tram chieu cao vung lane. Moi track
-duoc xem la da duoc dem neu:
+Tức là đường đếm nằm ở vị trí khoảng 80 phần trăm chiều cao vùng lane. Mỗi track
+được xem là đã được đếm nếu:
 
-- track da duoc xac nhan;
-- track chua tung duoc dem truoc do;
-- quy dao cua track cat qua duong dem ao.
+- Track đã được xác nhận.
+- Track chưa từng được đếm trước đó.
+- Quỹ đạo của track cắt qua đường đếm ảo.
 
-Cach dem theo quy dao thay vi theo frame giup he thong tranh dem lap lai cung mot xe.
+Cách đếm theo quỹ đạo thay vì theo frame giúp hệ thống tránh đếm lặp lại cùng một
+xe.
 
-2.10. Vai tro cua nhanh deep_learning
+2.10. Phạm vi triển khai của phiên bản final
 
-Du an hien co mot nhanh thu nghiem:
+Phiên bản nộp cuối kỳ được chốt theo một pipeline duy nhất là `classic_cv`.
+Phạm vi này giúp hệ thống tập trung vào các thành phần đã hoàn thiện và kiểm
+chạy ổn định:
 
-- src/deep_learning/object_detection.py
+- tiền xử lý video;
+- phát hiện làn đường;
+- theo dõi phương tiện trong lane ROI;
+- đếm xe theo từng làn.
 
-Nhanh nay su dung YOLO de phat hien doi tuong tren tung khung hinh. Tuy nhien, trong
-phien ban final cua pipeline, nhanh duoc su dung thuc te va kiem chung la classic_cv.
-Nhanh deep_learning duoc giu lai nhu mot huong mo rong, cho phep nang cap he thong
-theo huong ket hop phat hien doi tuong manh hon trong cac phien ban tiep theo.
+Việc giới hạn phạm vi như vậy giúp repo gọn hơn, giảm phụ thuộc ngoài và phản ánh
+đúng phần chức năng thực sự dùng trong sản phẩm final.
 
 
 ======================================================================
-3. HIEN THUC
+3. HIỆN THỰC
 ======================================================================
 
-3.1. Cau truc tong the cua du an
+3.1. Cấu trúc tổng thể của dự án
 
-Du an duoc to chuc thanh cac khoi chuc nang tach biet, moi khoi giai quyet mot nhiem
-vu ro rang trong pipeline:
+Dự án được tổ chức thành các khối chức năng tách biệt, mỗi khối giải quyết một
+nhiệm vụ rõ ràng trong pipeline:
 
-- config/: chua cau hinh du an, duong dan du lieu va mo hinh.
-- util/: chua cac ham tien ich dung chung.
-- src/preprocessing.py: tien xu ly frame cho lane detection.
-- src/lane_detection.py: xay dung cau hinh lan duong.
-- src/classic_cv/object_detection.py: theo doi va dem xe dua tren lane config.
-- src/classic_cv/tracker.py: bo theo doi nhieu doi tuong.
-- src/visualization.py: cac ham ve va hien thi.
-- src/video_writer.py: ghi video dau ra.
-- src/pipeline.py: entrypoint chay toan bo he thong.
+- `config/`: chứa cấu hình dự án, đường dẫn dữ liệu và thư mục đầu ra.
+- `util/`: chứa các hàm tiện ích dùng chung.
+- `src/preprocessing.py`: tiền xử lý frame cho lane detection.
+- `src/lane_detection.py`: xây dựng cấu hình làn đường.
+- `src/classic_cv/object_detection.py`: theo dõi và đếm xe dựa trên lane config.
+- `src/classic_cv/tracker.py`: bộ theo dõi nhiều đối tượng.
+- `src/visualization.py`: các hàm vẽ và hiển thị.
+- `src/video_writer.py`: ghi video đầu ra.
+- `src/pipeline.py`: entrypoint chạy toàn bộ hệ thống.
 
-3.2. Cau hinh va du lieu
+3.2. Cấu hình và dữ liệu
 
-File config/config.py dinh nghia:
+File `config/config.py` định nghĩa:
 
-- PROJECT_ROOT
-- DATA_DIR
-- RAW_DATA_DIR
-- PROCESSED_DATA_DIR
-- OUTPUT_DATA_DIR
-- CLASSIC_TRACKING_DIR
-- DEFAULT_VIDEO_INPUT = data/raw/HighwayHCM.mp4
+- `PROJECT_ROOT`
+- `DATA_DIR`
+- `RAW_DATA_DIR`
+- `PROCESSED_DATA_DIR`
+- `OUTPUT_DATA_DIR`
+- `CLASSIC_TRACKING_DIR`
+- `DEFAULT_VIDEO_INPUT = data/raw/HighwayHCM.mp4`
 
-Dong thoi file nay con quan ly duong dan mo hinh YOLO:
+File này chỉ tập trung vào các hằng số đường dẫn cần cho pipeline hiện tại,
+không còn mang theo phần cấu hình mô hình hay tài nguyên huấn luyện.
 
-- models/runs/run1.zip
-- models/runs/run1/weights/best.pt
+3.3. Hiện thực tiền xử lý trong preprocessing.py
 
-Neu bo trong so chua duoc giai nen, he thong co the tu dong giai nen qua ham
-unzip_files trong util/utils.py.
+Hàm trung tâm:
 
-3.3. Hien thuc tien xu ly trong preprocessing.py
+- `preprocess_frame(frame)`
 
-Ham trung tam:
+Giá trị trả về:
 
-- preprocess_frame(frame)
+- `resized`
+- `masked_video`
+- `processed_video`
+- `cropped_video`
+- `grayscale`
 
-Gia tri tra ve:
+Trình tự xử lý:
 
-- resized
-- masked_video
-- processed_video
-- cropped_video
-- grayscale
+1. Resize frame về `1280 x 720`.
+2. Chuyển BGR sang HLS.
+3. Cân bằng sáng trên kênh L bằng `equalizeHist`.
+4. Tách màu trắng bằng ngưỡng HLS.
+5. Tạo `masked_video`.
+6. Chuyển sang grayscale.
+7. Gaussian blur với kernel `(5, 5)`.
+8. Tạo ROI polygon và crop về `cropped_video`.
 
-Trinh tu xu ly:
+Đây là khối xử lý nền tảng cho lane detection. Các ảnh trung gian này đồng thời
+được lưu thành video trong `data/processed` để phục vụ đối chiếu báo cáo.
 
-1. Resize frame ve 1280 x 720.
-2. Chuyen BGR sang HLS.
-3. Can bang sang tren kenh L bang equalizeHist.
-4. Tach mau trang bang nguong HLS.
-5. Tao masked_video.
-6. Chuyen sang grayscale.
-7. Gaussian blur voi kernel 5 x 5.
-8. Tao ROI polygon va crop ve cropped_video.
+3.4. Hiện thực lane detection
 
-Day la khoi xu ly nen tang cho lane detection. Cac anh trung gian nay dong thoi duoc
-luu thanh video trong data/processed de phuc vu doi chieu bao cao.
+3.4.1. Xử lý trên từng frame
 
-3.4. Hien thuc lane detection
+Hàm `detect_lane_frame(frame)` trong `src/lane_detection.py` thực hiện:
 
-3.4.1. Xu ly tren tung frame
+- Gọi `preprocess_frame` để lấy `resized` và `cropped_img`.
+- Chạy Canny để lấy `edges`.
+- Chạy Hough Transform để lấy segment.
+- Tạo Hough overlay để debug.
+- Cluster 3 boundary bên trái và 3 boundary bên phải.
+- Điều chỉnh hình học boundary.
+- Tính điểm frame.
+- Trả về overlay và các thông tin phụ trợ.
 
-Ham detect_lane_frame(frame) trong src/lane_detection.py thuc hien:
+3.4.2. Xuất các artifact của lane detection
 
-- goi preprocess_frame de lay resized va cropped_img;
-- chay Canny de lay edges;
-- chay Hough Transform de lay segment;
-- tao hough overlay de debug;
-- cluster 3 boundary ben trai va 3 boundary ben phai;
-- dieu chinh hinh hoc boundary;
-- tinh diem frame;
-- tra ve overlay va cac thong tin phu tro.
+Dự án tạo riêng một thư mục:
 
-3.4.2. Xuat cac artifact cua lane detection
+- `data/output/lane_detection/`
 
-Du an tao rieng mot thu muc:
+Trong đó gồm các artifact:
 
-- data/output/lane_detection/
+- `1_lane_edges.mp4`
+- `2_hough_segments.mp4`
+- `3_lane_detect_overlay.mp4`
+- `4_lane_detect_fixed.mp4`
+- `best_lane_config.png`
+- `lane_config.json`
+- `top_lane/*.png`
 
-Trong do gom cac artifact:
+Việc xuất đầy đủ các artifact này là một điểm quan trọng của dự án, vì nó giúp:
 
-- 1_lane_edges.mp4
-- 2_hough_segments.mp4
-- 3_lane_detect_overlay.mp4
-- 4_lane_detect_fixed.mp4
-- best_lane_config.png
-- lane_config.json
-- top_lane/*.png
+- Kiểm tra trực quan từng giai đoạn.
+- Đối chiếu về mặt logic.
+- Trình bày rõ ràng trong báo cáo cuối kỳ.
 
-Vie c xuat day du cac artifact nay la mot diem quan trong cua du an, vi no giup:
+3.4.3. Lựa chọn frame tốt nhất
 
-- kiem tra truc quan tung giai doan;
-- doi chieu ve mat logic;
-- trinh bay ro rang trong bao cao cuoi ky.
+Thay vì quyết định bằng tay, dự án quét toàn bộ 502 frame của video. Mỗi frame
+được kiểm tra hình học và chấm điểm. 10 frame tốt nhất được giữ lại, trong đó
+frame có điểm cao nhất được chọn làm frame đại diện để sinh `lane_config.json`.
 
-3.4.3. Lua chon frame tot nhat
+Theo kết quả hiện tại:
 
-Thay vi quyet dinh bang tay, du an quet toan bo 502 frame cua video. Moi frame duoc
-kiem tra hinh hoc va cham diem. 10 frame tot nhat duoc giu lai, trong do frame co
-diem cao nhat duoc chon lam frame dai dien de sinh lane_config.json.
+- `DEFAULT_SAMPLE_COUNT = 10`
+- `best frame index = 273`
 
-Theo ket qua hien tai:
+3.4.4. Cấu hình lane đã sinh
 
-- DEFAULT_SAMPLE_COUNT = 10
-- best frame index = 273
+File `lane_config.json` hiện tại cho video `HighwayHCM.mp4` có:
 
-3.4.4. Cau hinh lane da sinh
+- Kích thước làm việc: `1280 x 720`
+- Frame được chọn: `273`
 
-File lane_config.json hien tai cho video HighwayHCM.mp4 co:
+Boundary bên trái:
 
-- kich thuoc lam viec: 1280 x 720
-- frame duoc chon: 273
+- `[557, 338, -159, 719]`
+- `[572, 338, 92, 719]`
+- `[618, 338, 476, 719]`
 
-Boundary ben trai:
+Boundary bên phải:
 
-- [557, 338, -159, 719]
-- [572, 338, 92, 719]
-- [618, 338, 476, 719]
+- `[660, 338, 682, 719]`
+- `[696, 338, 1050, 719]`
+- `[721, 338, 1260, 719]`
 
-Boundary ben phai:
+Từ 6 boundary này, hệ thống xây dựng 4 lane polygon dùng cho tracking và counting.
 
-- [660, 338, 682, 719]
-- [696, 338, 1050, 719]
-- [721, 338, 1260, 719]
+3.5. Hiện thực tracking và counting trong nhánh classic_cv
 
-Tu 6 boundary nay, he thong xay dung 4 lane polygon dung cho tracking/counting.
+3.5.1. Tạo lane ROI
 
-3.5. Hien thuc tracking va counting trong nhanh classic_cv
+Hàm `build_lane_roi(frame_shape, config_data)` thực hiện:
 
-3.5.1. Tao lane ROI
+- Đọc `left_boundaries` và `right_boundaries` từ `lane_config.json`.
+- Scale boundary nếu kích thước frame thay đổi.
+- Tạo 4 lane polygon.
+- Sinh `lane_mask` nhị phân.
 
-Ham build_lane_roi(frame_shape, config_data) thuc hien:
+Lane mask này là thành phần trung tâm cho toàn bộ bước `classic_cv`.
 
-- doc left_boundaries va right_boundaries tu lane_config.json;
-- scale boundary neu kich thuoc frame thay doi;
-- tao 4 lane polygon;
-- sinh lane_mask nhi phan.
+3.5.2. Phát hiện đối tượng chuyển động
 
-Lane mask nay la thanh phan trung tam cho toan bo buoc classic_cv.
+Trong `run_tracking()`, hệ thống:
 
-3.5.2. Phat hien doi tuong chuyen dong
+- Resize frame theo kích thước lane config.
+- Tô màu lane lên frame để tạo `frame_with_lanes`.
+- Chỉ giữ `roi_frame` bằng `bitwise_and` với `lane_mask`.
+- Chạy MOG2 để lấy foreground.
+- Threshold, close, dilate để làm sạch mask.
+- `findContours` để tìm các vùng chuyển động.
 
-Trong run_tracking(), he thong:
+Chỉ các contour có:
 
-- resize frame theo kich thuoc lane config;
-- to mau lane len frame de tao frame_with_lanes;
-- chi giu roi_frame bang bitwise_and voi lane_mask;
-- chay MOG2 de lay foreground;
-- threshold, close, dilate de lam sach mask;
-- findContours de tim cac vung chuyen dong.
+- diện tích > `500`
 
-Chi cac contour co:
+mới được xem xét tiếp.
 
-- dien tich > 500
+3.5.3. Gán đối tượng vào lane
 
-moi duoc xem xet tiep.
+Mỗi contour được chuyển thành bbox và tâm đối tượng. Tâm này phải thỏa mãn:
 
-3.5.3. Gan doi tuong vao lane
+- nằm trong `lane_mask`;
+- xác định được `lane_id` thông qua `pointPolygonTest`.
 
-Moi contour duoc chuyen thanh bbox va tam doi tuong. Tam nay phai thoa man:
+Nếu thỏa, contour sẽ được đóng gói thành detection gồm:
 
-- nam trong lane_mask;
-- xac dinh duoc lane_id thong qua pointPolygonTest.
+- `bbox = [x, y, w, h]`
+- `lane_id`
 
-Neu thoa, contour se duoc dong goi thanh detection gom:
+3.5.4. Theo dõi bằng MultiObjectTracker
 
-- bbox = [x, y, w, h]
-- lane_id
+Bộ tracker nằm trong `src/classic_cv/tracker.py`, bao gồm:
 
-3.5.4. Theo doi bang MultiObjectTracker
+- `SimpleKalmanFilter`
+- `SimpleTrack`
+- `MultiObjectTracker`
 
-Bo tracker nam trong src/classic_cv/tracker.py, bao gom:
+Mô hình này hoạt động theo logic:
 
-- SimpleKalmanFilter
-- SimpleTrack
-- MultiObjectTracker
+1. Dự đoán vị trí mới của mỗi track.
+2. Tính chi phí ghép track - detection theo khoảng cách tâm.
+3. Ghép greedily theo nearest-neighbor.
+4. Cập nhật track ghép được.
+5. Đánh dấu missed cho track không ghép được.
+6. Tạo track mới cho detection chưa được ghép.
+7. Xóa track nếu missed quá ngưỡng.
 
-Mo hinh nay hoat dong theo logic:
+3.5.5. Đếm xe
 
-1. Du doan vi tri moi cua moi track.
-2. Tinh chi phi ghep track - detection theo khoang cach tam.
-3. Ghep greedily theo nearest-neighbor.
-4. Cap nhat track ghep duoc.
-5. Danh dau missed cho track khong ghep duoc.
-6. Tao track moi cho detection chua duoc ghep.
-7. Xoa track neu missed qua nguong.
+Sau khi có danh sách track đã xác nhận, hệ thống kiểm tra từng track:
 
-3.5.5. Dem xe
+- nếu track đã được đếm rồi thì bỏ qua;
+- nếu quỹ đạo cắt `crossline` thì tăng bộ đếm tổng;
+- tăng bộ đếm cho lane tương ứng.
 
-Sau khi co danh sach track da xac nhan, he thong kiem tra tung track:
+Mục đích của cách làm này là:
 
-- neu track da duoc dem roi thi bo qua;
-- neu quy dao cat crossline thi tang bo dem tong;
-- tang bo dem cho lane tuong ung.
+- tránh đếm lặp lại;
+- cho phép thống kê theo từng làn;
+- ổn định hơn so với việc đếm dựa trên bbox ở từng frame riêng lẻ.
 
-Muc dich cua cach lam nay la:
+3.6. Vai trò của visualization.py
 
-- tranh dem lap lai;
-- cho phep thong ke theo tung lan;
-- on dinh hon so voi viec dem dua tren bbox o tung frame rieng le.
+File `src/visualization.py` được tách riêng để giảm sự trộn lẫn giữa:
 
-3.6. Vai tro cua visualization.py
+- logic xử lý;
+- logic trực quan hóa.
 
-File src/visualization.py duoc tach rieng de giam su tron lan giua:
+File này cung cấp các hàm:
 
-- logic xu ly
-- logic truc quan hoa
+- `draw_lane_boundaries_overlay`
+- `draw_hough_segments_overlay`
+- `draw_lane_polygons_overlay`
+- `draw_tracks`
+- `annotate_lane_detection_overlay`
+- `annotate_tracking_overlay`
 
-File nay cung cap cac ham:
+Việc tách riêng visualization giúp:
 
-- draw_lane_boundaries_overlay
-- draw_hough_segments_overlay
-- draw_lane_polygons_overlay
-- draw_tracks
-- annotate_lane_detection_overlay
-- annotate_tracking_overlay
+- code dễ đọc hơn;
+- dễ bảo trì hơn;
+- dễ sử dụng lại hơn;
+- góp phần làm rõ phần “hiển thị” và phần “ra quyết định” trong pipeline.
 
-Vie c tach rieng visualization giup:
+3.7. Hiện thực pipeline tổng thể
 
-- code de doc hon;
-- de bao tri hon;
-- de su dung lai hon;
-- gop phan lam ro phan "hien thi" va phan "ra quyet dinh" trong pipeline.
+File `src/pipeline.py` là entrypoint chính của dự án. Trình tự xử lý:
 
-3.7. Hien thuc pipeline tong the
+1. Xuất toàn bộ preprocessing outputs.
+2. Chạy lane detection và tạo `lane_config.json`.
+3. Chạy object detection + tracking + counting theo nhánh `classic_cv`.
 
-File src/pipeline.py la entrypoint chinh cua du an. Trinh tu xu ly:
+Lệnh chạy tổng thể:
 
-1. Xuat toan bo preprocessing outputs.
-2. Chay lane detection va tao lane_config.json.
-3. Chay object detection + tracking + counting theo nhanh classic_cv.
+- `python src/pipeline.py --input data/raw/HighwayHCM.mp4`
 
-Lenh chay tong the:
+Pipeline hoàn chỉnh này đã được kiểm chạy end-to-end thành công trong repo hiện tại.
 
-- python src/pipeline.py --input data/raw/HighwayHCM.mp4
+3.8. Phạm vi final của repo
 
-Pipeline hoan chinh nay da duoc kiem chay end-to-end thanh cong trong repo hien tai.
+Repo final chỉ giữ lại các thành phần cần thiết để chạy trọn vẹn pipeline hiện
+tại. Cụ thể, mã nguồn được tổ chức xoay quanh:
 
-3.8. Nhanh deep_learning
+- `src/preprocessing.py`
+- `src/lane_detection.py`
+- `src/classic_cv/object_detection.py`
+- `src/classic_cv/tracker.py`
+- `src/pipeline.py`
 
-File src/deep_learning/object_detection.py hien thuc:
-
-- get_model()
-- detect_objects(frame, conf_threshold=0.25)
-
-Nhanh nay su dung YOLO va ve bbox theo class:
-
-- car
-- motorbike
-- truck
-- bus
-
-Tuy nhien, nhanh nay hien chua duoc noi truc tiep vao pipeline final. No nen duoc
-xem la huong mo rong va doi sanh voi nhanh classic_cv trong cac nghien cuu tiep theo.
+Cách chốt phạm vi này giúp cấu trúc repo rõ ràng hơn, tránh để lại các mô-đun
+thử nghiệm chưa hoàn thiện trong bản nộp cuối kỳ.
 
 
 ======================================================================
-4. KET QUA THUC NGHIEM
+4. KẾT QUẢ THỰC NGHIỆM
 ======================================================================
 
-4.1. Cau hinh thu nghiem
+4.1. Cấu hình thực nghiệm
 
-Video dau vao:
+Video đầu vào:
 
-- data/raw/HighwayHCM.mp4
+- `data/raw/HighwayHCM.mp4`
 
-Thong so video goc:
+Thông số video gốc:
 
-- So frame: 502
-- FPS: xap xi 25.017
-- Do phan giai goc: 1920 x 1080
-- Thoi luong: xap xi 20.07 giay
+- Số frame: `502`
+- FPS: xấp xỉ `25.017`
+- Độ phân giải gốc: `1920 x 1080`
+- Thời lượng: xấp xỉ `20.07` giây
 
-Thong so video sau khi resize:
+Thông số video sau khi resize:
 
-- Do phan giai xu ly: 1280 x 720
+- Độ phân giải xử lý: `1280 x 720`
 
-4.2. Ket qua giai doan preprocessing
+4.2. Kết quả giai đoạn preprocessing
 
-Sau khi chay pipeline, he thong sinh ra 4 video preprocessing:
+Sau khi chạy pipeline, hệ thống sinh ra 4 video preprocessing:
 
-- 1_resized.mp4
-- 2_white_masked.mp4
-- 3_processed_blur.mp4
-- 4_roi_cropped.mp4
+- `1_resized.mp4`
+- `2_white_masked.mp4`
+- `3_processed_blur.mp4`
+- `4_roi_cropped.mp4`
 
-Tat ca cac video nay deu co:
+Tất cả các video này đều có:
 
-- 502 frame
-- FPS xap xi 25.017
-- Thoi luong xap xi 20.07 giay
+- `502` frame
+- FPS xấp xỉ `25.017`
+- Thời lượng xấp xỉ `20.07` giây
 
-Y nghia cua tung video:
+Ý nghĩa của từng video:
 
-- 1_resized.mp4: video sau chuan hoa kich thuoc.
-- 2_white_masked.mp4: vung mau trang duoc nhan manh.
-- 3_processed_blur.mp4: anh grayscale + blur, thuan loi cho Canny.
-- 4_roi_cropped.mp4: chi giu lai vung mat duong lien quan.
+- `1_resized.mp4`: video sau chuẩn hóa kích thước.
+- `2_white_masked.mp4`: vùng màu trắng được nhấn mạnh.
+- `3_processed_blur.mp4`: ảnh grayscale + blur, thuận lợi cho Canny.
+- `4_roi_cropped.mp4`: chỉ giữ lại vùng mặt đường liên quan.
 
-4.3. Ket qua lane detection
+4.3. Kết quả lane detection
 
-He thong quet toan bo 502 frame cua video va chon ra 10 frame co diem lane cao
-nhat. Cac artifact sinh ra trong data/output/lane_detection gom:
+Hệ thống quét toàn bộ 502 frame của video và chọn ra 10 frame có điểm lane cao
+nhất. Các artifact sinh ra trong `data/output/lane_detection` gồm:
 
-- 1_lane_edges.mp4
-- 2_hough_segments.mp4
-- 3_lane_detect_overlay.mp4
-- 4_lane_detect_fixed.mp4
-- best_lane_config.png
-- lane_config.json
-- top_lane/*.png
+- `1_lane_edges.mp4`
+- `2_hough_segments.mp4`
+- `3_lane_detect_overlay.mp4`
+- `4_lane_detect_fixed.mp4`
+- `best_lane_config.png`
+- `lane_config.json`
+- `top_lane/*.png`
 
-Ket qua lane detection quan trong nhat:
+Kết quả lane detection quan trọng nhất:
 
-- So frame quet: 502
-- So frame ung vien duoc giu lai: 10
-- Best frame index: 273
-- Kich thuoc config: 1280 x 720
+- Số frame quét: `502`
+- Số frame ứng viên được giữ lại: `10`
+- Best frame index: `273`
+- Kích thước config: `1280 x 720`
 
-Lane configuration da sinh:
+Lane configuration đã sinh:
 
 left_boundaries:
-- [557, 338, -159, 719]
-- [572, 338, 92, 719]
-- [618, 338, 476, 719]
+- `[557, 338, -159, 719]`
+- `[572, 338, 92, 719]`
+- `[618, 338, 476, 719]`
 
 right_boundaries:
-- [660, 338, 682, 719]
-- [696, 338, 1050, 719]
-- [721, 338, 1260, 719]
+- `[660, 338, 682, 719]`
+- `[696, 338, 1050, 719]`
+- `[721, 338, 1260, 719]`
 
-Nhan xet:
+Nhận xét:
 
-- He thong da xac lap duoc 6 boundary line co thu tu hop ly tu trai sang phai.
-- Cac lane polygon sinh ra tu 6 boundary phu hop voi hinh hoc duong giao thong.
-- Video 4_lane_detect_fixed.mp4 cho thay cau hinh lane co the duoc ap dung on dinh
-  tren toan bo video sau khi config da duoc chon.
+- Hệ thống đã xác lập được 6 boundary line có thứ tự hợp lý từ trái sang phải.
+- Các lane polygon sinh ra từ 6 boundary phù hợp với hình học đường giao thông.
+- Video `4_lane_detect_fixed.mp4` cho thấy cấu hình lane có thể được áp dụng ổn
+  định trên toàn bộ video sau khi config đã được chọn.
 
-4.4. Ket qua tracking va counting theo nhanh classic_cv
+4.4. Kết quả tracking và counting theo nhánh classic_cv
 
-Giai doan classic tracking tao ra:
+Giai đoạn classic tracking tạo ra:
 
-- data/output/classic_tracking/classic_tracking_result.mp4
-- data/output/classic_tracking/counting_summary.txt
+- `data/output/classic_tracking/classic_tracking_result.mp4`
+- `data/output/classic_tracking/counting_summary.txt`
 
-Thong so video ket qua:
+Thông số video kết quả:
 
-- So frame: 502
-- FPS: xap xi 25.017
-- Do phan giai: 1280 x 720
+- Số frame: `502`
+- FPS: xấp xỉ `25.017`
+- Độ phân giải: `1280 x 720`
 
-Ket qua dem xe theo counting_summary.txt:
+Kết quả đếm xe theo `counting_summary.txt`:
 
-- L1: 1
-- L2: 14
-- L3: 5
-- L4: 5
-- Total vehicles: 25
-- Processed frames: 502
+- `L1: 1`
+- `L2: 14`
+- `L3: 5`
+- `L4: 5`
+- `Total vehicles: 25`
+- `Processed frames: 502`
 
-4.5. Phan tich ket qua dem
+4.5. Phân tích kết quả đếm
 
-Ket qua dem 25 phuong tien tren tong so 502 frame cho thay he thong da hoat dong
-tron ven tu lane detection den tracking/counting. Viec tach theo tung lan cho ra
-phan bo:
+Kết quả đếm 25 phương tiện trên tổng số 502 frame cho thấy hệ thống đã hoạt động
+trọn vẹn từ lane detection đến tracking và counting. Việc tách theo từng làn cho
+ra phân bố:
 
-- Lan 1 co luu luong rat thap
-- Lan 2 co luu luong cao nhat
-- Lan 3 va Lan 4 co luu luong trung binh va tuong doi can bang
+- Làn 1 có lưu lượng rất thấp.
+- Làn 2 có lưu lượng cao nhất.
+- Làn 3 và Làn 4 có lưu lượng trung bình và tương đối cân bằng.
 
-Thong tin nay phu hop voi muc tieu cua bai toan, boi he thong khong chi dua ra tong
-so xe, ma con xuat duoc thong ke co cau theo tung lan.
+Thông tin này phù hợp với mục tiêu của bài toán, bởi hệ thống không chỉ đưa ra
+tổng số xe, mà còn xuất được thống kê cơ cấu theo từng làn.
 
-4.6. Do on dinh cua pipeline
+4.6. Độ ổn định của pipeline
 
-Pipeline tong the da duoc chay thanh cong bang mot lenh duy nhat:
+Pipeline tổng thể đã được chạy thành công bằng một lệnh duy nhất:
 
-- python src/pipeline.py --input data/raw/HighwayHCM.mp4
+- `python src/pipeline.py --input data/raw/HighwayHCM.mp4`
 
-Trong lan kiem chay gan nhat, he thong:
+Trong lần kiểm chạy gần nhất, hệ thống:
 
-- xuat du 4 video preprocessing;
-- tao du cac artifact lane detection;
-- chay xong classic tracking;
-- luu video ket qua va file summary;
-- khong gap loi runtime.
+- Xuất đủ 4 video preprocessing.
+- Tạo đủ các artifact lane detection.
+- Chạy xong classic tracking.
+- Lưu video kết quả và file summary.
+- Không gặp lỗi runtime.
 
-Day la mot minh chung quan trong cho tinh toan ven cua pipeline sau qua trinh tai
-cau truc ma nguon.
+Đây là một minh chứng quan trọng cho tính toàn vẹn của pipeline sau quá trình tái
+cấu trúc mã nguồn.
 
-4.7. Danh gia dinh tinh
+4.7. Đánh giá định tính
 
-Ve mat truc quan, ket qua cho thay:
+Về mặt trực quan, kết quả cho thấy:
 
-- lane duoc to mau ro rang va khong bi lech nghiem trong;
-- Hough segments phan anh duoc nhung segment chinh tren vach lan;
-- tracker co kha nang bam doi tuong di chuyen lien tuc trong ROI;
-- giao dien overlay cung cap duoc cac thong tin can thiet nhu so detection, so track,
-  vehicle count va thong ke theo lan.
+- lane được tô màu rõ ràng và không bị lệch nghiêm trọng;
+- Hough segments phản ánh được những segment chính trên vạch làn;
+- tracker có khả năng bám đối tượng di chuyển liên tục trong ROI;
+- giao diện overlay cung cấp được các thông tin cần thiết như số detection, số
+  track, vehicle count và thống kê theo làn.
 
-4.8. Han che thuc nghiem
+4.8. Hạn chế thực nghiệm
 
-Mac du cho ket qua tot tren video hien tai, qua trinh thuc nghiem van con cac gioi han:
+Mặc dù cho kết quả tốt trên video hiện tại, quá trình thực nghiệm vẫn còn các
+giới hạn:
 
-- Ket qua phu thuoc vao goc quay camera co dinh.
-- Cac tham so preprocessing va Hough dang duoc hieu chinh cho bo du lieu hien tai.
-- Background subtraction co the nhay cam voi thay doi anh sang, bong do hoac khung
-  canh co nhieu dao dong nen.
-- He thong dem xe dua tren track va crossline, nen neu track bi dut doan trong tinh
-  huong phuc tap, ket qua dem co the bi anh huong.
+- Kết quả phụ thuộc vào góc quay camera cố định.
+- Các tham số preprocessing và Hough đang được hiệu chỉnh cho bộ dữ liệu hiện tại.
+- Background subtraction có thể nhạy cảm với thay đổi ánh sáng, bóng đổ hoặc
+  khung cảnh có nhiều dao động nền.
+- Hệ thống đếm xe dựa trên track và crossline, nên nếu track bị đứt đoạn trong
+  tình huống phức tạp, kết quả đếm có thể bị ảnh hưởng.
 
 
 ======================================================================
-5. NHAN XET VA BAO CAO
+5. NHẬN XÉT VÀ BÁO CÁO
 ======================================================================
 
-5.1. Tong ket ket qua dat duoc
+5.1. Tổng kết kết quả đạt được
 
-Du an da dat duoc cac ket qua chinh sau day:
+Dự án đã đạt được các kết quả chính sau đây:
 
-- Xay dung duoc mot pipeline phan tich giao thong chay tu dong tu video dau vao den
-  video ket qua.
-- Tien xu ly anh co tac dung ro rang trong viec lam noi bat thong tin lane.
-- Tu dong sinh cau hinh lan duong thay vi gan tay co dinh.
-- Su dung duoc cau hinh lane de gioi han ROI cho buoc theo doi.
-- Theo doi va dem duoc phuong tien theo tung lan.
-- Xuat day du du lieu trung gian va ket qua cuoi de phuc vu bao cao.
+- Xây dựng được một pipeline phân tích giao thông chạy tự động từ video đầu vào
+  đến video kết quả.
+- Tiền xử lý ảnh có tác dụng rõ ràng trong việc làm nổi bật thông tin lane.
+- Tự động sinh cấu hình làn đường thay vì gán tay cố định.
+- Sử dụng được cấu hình lane để giới hạn ROI cho bước theo dõi.
+- Theo dõi và đếm được phương tiện theo từng làn.
+- Xuất đầy đủ dữ liệu trung gian và kết quả cuối để phục vụ báo cáo.
 
-Ve mat he thong, day la mot quy trinh co tinh logic cao:
+Về mặt hệ thống, đây là một quy trình có tính logic cao:
 
-- lane detection phuc vu tracking/counting;
-- tracking/counting khong phai lam viec tren toan anh, ma lam viec tren vung co
-  cau truc lane ro rang;
-- cac artifact trung gian duoc to chuc thanh he thong thu muc de de doi chieu.
+- lane detection phục vụ tracking và counting;
+- tracking và counting không phải làm việc trên toàn ảnh, mà làm việc trên vùng
+  có cấu trúc lane rõ ràng;
+- các artifact trung gian được tổ chức thành hệ thống thư mục dễ đối chiếu.
 
-5.2. Diem manh cua giai phap
+5.2. Điểm mạnh của giải pháp
 
-5.2.1. To chuc module ro rang
+5.2.1. Tổ chức module rõ ràng
 
-Ma nguon duoc tach thanh cac module co vai tro cu the:
+Mã nguồn được tách thành các module có vai trò cụ thể:
 
 - preprocessing
 - lane_detection
@@ -817,21 +816,21 @@ Ma nguon duoc tach thanh cac module co vai tro cu the:
 - visualization
 - pipeline
 
-Cach to chuc nay lam cho du an de bao tri, de mo rong va phu hop voi van phong
-bao cao ky thuat.
+Cách tổ chức này làm cho dự án dễ bảo trì, dễ mở rộng và phù hợp với văn phong
+báo cáo kỹ thuật.
 
-5.2.2. Tach biet logic va visualization
+5.2.2. Tách biệt logic và visualization
 
-Mot uu diem ro ret la cac ham ve va chu thich da duoc tach ra visualization.py.
-Nho do:
+Một ưu điểm rõ rệt là các hàm vẽ và chú thích đã được tách ra `visualization.py`.
+Nhờ đó:
 
-- cac file xu ly chinh ngan gon hon;
-- logic tinh toan khong bi tron voi logic hien thi;
-- de mo rong hoac thay doi kieu visualization ma khong anh huong den logic.
+- các file xử lý chính ngắn gọn hơn;
+- logic tính toán không bị trộn với logic hiển thị;
+- dễ mở rộng hoặc thay đổi kiểu visualization mà không ảnh hưởng đến logic.
 
-5.2.3. Co kha nang kiem chung tung giai doan
+5.2.3. Có khả năng kiểm chứng từng giai đoạn
 
-Du an khong chi dua ra ket qua cuoi cung, ma con luu lai:
+Dự án không chỉ đưa ra kết quả cuối cùng, mà còn lưu lại:
 
 - preprocessing outputs
 - edges
@@ -840,87 +839,88 @@ Du an khong chi dua ra ket qua cuoi cung, ma con luu lai:
 - best frame preview
 - fixed lane video
 - tracking result
-- summary dem xe
+- summary đếm xe
 
-Dieu nay rat quan trong trong mot du an hoc thuat vi no giup viec kiem chung, giai
-thich va bao ve phuong phap tro nen thuyet phuc hon.
+Điều này rất quan trọng trong một dự án học thuật vì nó giúp việc kiểm chứng,
+giải thích và bảo vệ phương pháp trở nên thuyết phục hơn.
 
-5.2.4. Su dung lane config de tach boi canh giao thong
+5.2.4. Sử dụng lane config để tách bối cảnh giao thông
 
-Thay vi detect va dem tren toan bo khung hinh, he thong dua vao lane_config de:
+Thay vì detect và đếm trên toàn bộ khung hình, hệ thống dựa vào `lane_config` để:
 
-- xac dinh lane polygons;
-- xac dinh lane mask;
-- xac dinh crossline;
-- dem xe theo tung lan.
+- xác định lane polygons;
+- xác định lane mask;
+- xác định crossline;
+- đếm xe theo từng làn.
 
-Day la mot y tuong co gia tri thuc tien, vi no giup he thong biet "khu vuc hop le"
-truoc khi tien hanh dem.
+Đây là một ý tưởng có giá trị thực tiễn, vì nó giúp hệ thống biết “khu vực hợp lệ”
+trước khi tiến hành đếm.
 
-5.3. Diem han che cua giai phap
+5.3. Điểm hạn chế của giải pháp
 
-5.3.1. Do phu thuoc vao boi canh co dinh
+5.3.1. Độ phụ thuộc vào bối cảnh cố định
 
-He thong duoc toi uu cho camera co dinh va duong co cau truc lane on dinh. Neu:
+Hệ thống được tối ưu cho camera cố định và đường có cấu trúc lane ổn định. Nếu:
 
-- goc quay thay doi;
+- góc quay thay đổi;
 - camera rung;
-- lan duong cong manh;
-- vach son mo, bi che khuat hoac khong ro;
+- làn đường cong mạnh;
+- vạch sơn mờ, bị che khuất hoặc không rõ;
 
-thi chat luong lane detection co the giam.
+thì chất lượng lane detection có thể giảm.
 
-5.3.2. Background subtraction chua phai bo detect manh nhat
+5.3.2. Background subtraction chưa phải bộ detect mạnh nhất
 
-MOG2 la mot giai phap nhe va de hien thuc, nhung van co nhung han che:
+MOG2 là một giải pháp nhẹ và dễ hiện thực, nhưng vẫn có những hạn chế:
 
-- nhay voi bong do va thay doi anh sang;
-- co the tao detection thua neu nen dao dong;
-- kho phan biet ro tung loai doi tuong.
+- nhạy với bóng đổ và thay đổi ánh sáng;
+- có thể tạo detection thừa nếu nền dao động;
+- khó phân biệt rõ từng loại đối tượng.
 
-So voi mot bo detector hoc sau, giai phap nay co uu diem ve don gian va toc do, nhung
-thua ve kha nang nhan dien trong cac tinh huong phuc tap.
+So với một bộ detector học sâu, giải pháp này có ưu điểm về đơn giản và tốc độ,
+nhưng thua về khả năng nhận diện trong các tình huống phức tạp.
 
-5.3.3. Chua tich hop nhanh deep learning vao pipeline final
+5.3.3. Chưa có bước nhận diện lớp phương tiện chuyên biệt
 
-Du an da co file src/deep_learning/object_detection.py, tuy nhien nhanh nay hien chua
-duoc ket noi thanh mot pipeline hoan chinh. Do do, he thong final hien nay van duoc
-danh gia chu yeu tren nhanh classic_cv.
+Phiên bản final chủ động tập trung vào background subtraction kết hợp tracker cổ
+điển. Vì vậy, hệ thống hiện phù hợp với bài toán theo dõi và đếm xe trong ROI của
+làn đường hơn là bài toán nhận diện chi tiết từng lớp phương tiện trong các bối
+cảnh phức tạp.
 
-5.4. Bai hoc rut ra trong qua trinh thuc hien
+5.4. Bài học rút ra trong quá trình thực hiện
 
-Qua trinh xay dung du an cho thay mot so bai hoc quan trong:
+Quá trình xây dựng dự án cho thấy một số bài học quan trọng:
 
-- Viec chon dung diem tach module co vai tro rat lon doi voi kha nang bao tri.
-- Trong bai toan giao thong, lane context la thong tin rat manh, khong nen bo qua.
-- Co the ket hop xu ly anh co dien voi cac rang buoc hinh hoc de tao ket qua kha on
-  dinh ma khong nhat thiet phai phu thuoc hoan toan vao hoc sau.
-- Viec luu cac artifact trung gian giup qua trinh debug va viet bao cao de dang hon rat
-  nhieu.
+- Việc chọn đúng điểm tách module có vai trò rất lớn đối với khả năng bảo trì.
+- Trong bài toán giao thông, lane context là thông tin rất mạnh, không nên bỏ qua.
+- Có thể kết hợp xử lý ảnh cổ điển với các ràng buộc hình học để tạo kết quả khá
+  ổn định mà không nhất thiết phải phụ thuộc hoàn toàn vào học sâu.
+- Việc lưu các artifact trung gian giúp quá trình debug và viết báo cáo dễ dàng
+  hơn rất nhiều.
 
-5.5. Huong phat trien
+5.5. Hướng phát triển
 
-Trong cac phien ban tiep theo, du an co the duoc phat trien theo cac huong:
+Trong các phiên bản tiếp theo, dự án có thể được phát triển theo các hướng:
 
-- Tich hop nhanh deep_learning vao pipeline chinh de so sanh voi classic_cv.
-- Huong den he thong ket hop YOLO + tracker + lane config.
-- Tu dong chinh ROI va tham so preprocessing theo video dau vao.
-- Ho tro nhieu goc quay va nhieu bo du lieu khac nhau.
-- Nang cap bo dem theo huong robust hon trong cac tinh huong xe che khuat nhau.
-- Bo sung danh gia dinh luong voi ground truth neu co.
+- Bổ sung detector mạnh hơn khi có thêm thời gian để mở rộng phạm vi bài toán.
+- Kết hợp detector đối tượng với lane config để tăng độ ổn định ở các cảnh khó.
+- Tự động chỉnh ROI và tham số preprocessing theo video đầu vào.
+- Hỗ trợ nhiều góc quay và nhiều bộ dữ liệu khác nhau.
+- Nâng cấp bộ đếm theo hướng robust hơn trong các tình huống xe che khuất nhau.
+- Bổ sung đánh giá định lượng với ground truth nếu có.
 
-5.6. Ket luan chung
+5.6. Kết luận chung
 
-Xet tren muc tieu ban dau, du an da hoan thanh tot yeu cau dat ra:
+Xét trên mục tiêu ban đầu, dự án đã hoàn thành tốt yêu cầu đặt ra:
 
-- xay dung duoc he thong phat hien lan duong;
-- xay dung duoc he thong tracking va dem xe theo lane;
-- to chuc duoc pipeline tong the chay trong mot lenh;
-- luu duoc toan bo ket qua trung gian va ket qua cuoi;
-- dat duoc ket qua thuc nghiem ro rang tren video giao thong thuc te.
+- xây dựng được hệ thống phát hiện làn đường;
+- xây dựng được hệ thống tracking và đếm xe theo lane;
+- tổ chức được pipeline tổng thể chạy trong một lệnh;
+- lưu được toàn bộ kết quả trung gian và kết quả cuối;
+- đạt được kết quả thực nghiệm rõ ràng trên video giao thông thực tế.
 
-Phien ban final cua du an khong chi co gia tri ve mat ky thuat, ma con co gia tri
-ve mat bao cao va trinh bay hoc thuat, boi cau truc he thong, ma nguon va artifact
-da duoc sap xep theo huong ro rang, logic va de kiem chung. Day la nen tang thuan loi
-de tiep tuc phat trien thanh mot he thong phan tich giao thong day du hon trong cac
-nghien cuu va du an tiep theo.
+Phiên bản final của dự án không chỉ có giá trị về mặt kỹ thuật, mà còn có giá trị
+về mặt báo cáo và trình bày học thuật, bởi cấu trúc hệ thống, mã nguồn và artifact
+đã được sắp xếp theo hướng rõ ràng, logic và dễ kiểm chứng. Đây là nền tảng thuận
+lợi để tiếp tục phát triển thành một hệ thống phân tích giao thông đầy đủ hơn trong
+các nghiên cứu và dự án tiếp theo.

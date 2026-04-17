@@ -1,23 +1,7 @@
-import zipfile
 import json
 from pathlib import Path
 
 import numpy as np
-
-def unzip_files(zip_path, extract_to):
-    if extract_to.exists():
-        print(f"{extract_to} already exists. Skipping unzip.")
-        return
-    
-    if not zip_path.exists():
-        print(f"{zip_path} not found.")
-        return
-    
-    print(f"Unzipping {zip_path}...")
-    with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-        zip_ref.extractall(extract_to)
-    
-    print("DONE!")
 
 def interpolate_x(line, y):
     # Tính tọa độ x của một đường thẳng tại mức y cho trước.
